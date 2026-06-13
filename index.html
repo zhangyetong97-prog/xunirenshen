@@ -1,0 +1,1610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>虚拟人生小游戏</title>
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #667085;
+      --line: #d9e2ec;
+      --paper: #f7fafc;
+      --panel: #ffffff;
+      --green: #2f855a;
+      --blue: #2b6cb0;
+      --coral: #c05621;
+      --rose: #b83280;
+      --gold: #b7791f;
+      --teal: #257c7c;
+      --shadow: 0 18px 46px rgba(31, 41, 51, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+      background:
+        linear-gradient(180deg, rgba(247, 250, 252, 0.92), rgba(234, 244, 244, 0.96)),
+        repeating-linear-gradient(90deg, rgba(43, 108, 176, 0.05) 0 1px, transparent 1px 72px);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .app {
+      width: min(1420px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 330px;
+      gap: 16px;
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 4px;
+    }
+
+    .title-block {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 56px);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(88px, 1fr));
+      gap: 8px;
+      min-width: min(560px, 100%);
+    }
+
+    .quick-stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(31, 41, 51, 0.06);
+    }
+
+    .quick-stat b {
+      display: block;
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .quick-stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sidebar,
+    .main,
+    .rightbar {
+      min-width: 0;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .profile {
+      padding: 16px;
+    }
+
+    .avatar-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(43, 108, 176, 0.12), rgba(47, 133, 90, 0.1)),
+        radial-gradient(circle at 50% 110%, rgba(183, 121, 31, 0.24), transparent 44%);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-wrap::after {
+      content: "";
+      position: absolute;
+      inset: auto 16% 14px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(31, 41, 51, 0.12);
+    }
+
+    .avatar {
+      width: 116px;
+      aspect-ratio: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar div {
+      position: absolute;
+    }
+
+    .head {
+      width: 50px;
+      height: 50px;
+      left: 33px;
+      top: 10px;
+      background: #f1c7a8;
+      border: 3px solid #7a4f3f;
+      border-radius: 50%;
+    }
+
+    .hair {
+      width: 58px;
+      height: 34px;
+      left: 29px;
+      top: 5px;
+      background: #293241;
+      border-radius: 50% 50% 38% 38%;
+    }
+
+    .face {
+      width: 34px;
+      height: 18px;
+      left: 41px;
+      top: 32px;
+      border-bottom: 3px solid #7a4f3f;
+      border-radius: 0 0 50% 50%;
+    }
+
+    .body {
+      width: 64px;
+      height: 62px;
+      left: 26px;
+      top: 58px;
+      background: linear-gradient(135deg, #2b6cb0 0 46%, #2f855a 46% 100%);
+      border: 3px solid #24435f;
+      border-radius: 22px 22px 18px 18px;
+    }
+
+    .arm-left,
+    .arm-right {
+      width: 18px;
+      height: 52px;
+      top: 64px;
+      background: #f1c7a8;
+      border: 3px solid #7a4f3f;
+      border-radius: 12px;
+    }
+
+    .arm-left {
+      left: 12px;
+      transform: rotate(12deg);
+    }
+
+    .arm-right {
+      right: 12px;
+      transform: rotate(-12deg);
+    }
+
+    .name-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .name-row input {
+      min-width: 0;
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    .icon-button:hover {
+      background: #eef6f6;
+    }
+
+    .profile-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .meta-chip {
+      min-height: 56px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      background: #fff;
+    }
+
+    .meta-chip strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .meta-chip span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stats {
+      margin-top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .stat-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: #354052;
+    }
+
+    .meter {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e6edf3;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: 50%;
+      border-radius: inherit;
+      background: var(--blue);
+      transition: width 260ms ease;
+    }
+
+    .meter.health span { background: var(--green); }
+    .meter.mood span { background: var(--gold); }
+    .meter.knowledge span { background: var(--blue); }
+    .meter.social span { background: var(--rose); }
+    .meter.energy span { background: var(--teal); }
+    .meter.courage span { background: var(--coral); }
+
+    .main {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .stage {
+      overflow: hidden;
+      background: #ddecf3;
+    }
+
+    .stage canvas {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      min-height: 280px;
+      max-height: 560px;
+    }
+
+    .timeline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 14px;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .year-dot {
+      flex: 0 0 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      position: relative;
+    }
+
+    .year-dot.done {
+      background: var(--green);
+    }
+
+    .year-dot.current {
+      background: var(--coral);
+      outline: 4px solid rgba(192, 86, 33, 0.16);
+    }
+
+    .choice-band {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .choice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .choice-head h2,
+    .log h2,
+    .milestones h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .age-tag {
+      flex: 0 0 auto;
+      color: #fff;
+      background: var(--ink);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .action {
+      min-height: 86px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      padding: 12px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .action:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #9fb3c8;
+      box-shadow: 0 10px 26px rgba(31, 41, 51, 0.11);
+    }
+
+    .action-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .action b {
+      display: block;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .action span:last-child {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .study .action-icon { background: var(--blue); }
+    .work .action-icon { background: var(--green); }
+    .social .action-icon { background: var(--rose); }
+    .health .action-icon { background: var(--teal); }
+    .rest .action-icon { background: var(--gold); }
+    .risk .action-icon { background: var(--coral); }
+
+    .rightbar {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .log,
+    .milestones {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .event-card {
+      min-height: 158px;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .event-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .event-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .event-impact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .impact {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: #f8fafc;
+      color: #354052;
+      font-size: 12px;
+    }
+
+    .life-log {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      max-height: 286px;
+      overflow: auto;
+    }
+
+    .life-log li {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .life-log b {
+      color: var(--coral);
+    }
+
+    .badge-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      min-height: 58px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px;
+      color: #8a94a6;
+      display: grid;
+      align-content: center;
+      gap: 4px;
+    }
+
+    .badge.unlocked {
+      color: var(--ink);
+      border-color: rgba(47, 133, 90, 0.45);
+      background: #f0fff4;
+    }
+
+    .badge strong {
+      font-size: 13px;
+    }
+
+    .badge span {
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 20;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: min(620px, 100%);
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .modal-art {
+      height: 180px;
+      background:
+        linear-gradient(160deg, rgba(43, 108, 176, 0.85), rgba(47, 133, 90, 0.82)),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.14) 0 10px, transparent 10px 20px);
+      position: relative;
+    }
+
+    .modal-art::before,
+    .modal-art::after {
+      content: "";
+      position: absolute;
+      bottom: 22px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 4px 4px 0 0;
+    }
+
+    .modal-art::before {
+      left: 12%;
+      width: 92px;
+      height: 82px;
+      box-shadow: 128px 22px 0 rgba(255, 255, 255, 0.52), 272px -18px 0 rgba(255, 255, 255, 0.64);
+    }
+
+    .modal-art::after {
+      right: 13%;
+      width: 46px;
+      height: 122px;
+      box-shadow: -92px 46px 0 rgba(255, 255, 255, 0.48);
+    }
+
+    .modal-content {
+      padding: 18px;
+    }
+
+    .modal-content h2 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+
+    .modal-content p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .ending-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .ending-grid div {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .ending-grid b {
+      display: block;
+      font-size: 20px;
+    }
+
+    .ending-grid span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 42px;
+      border-radius: var(--radius);
+      padding: 0 14px;
+      border: 1px solid transparent;
+    }
+
+    .primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .secondary {
+      border-color: var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      min-width: min(420px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 18px 42px rgba(31, 41, 51, 0.26);
+      transition: transform 220ms ease, opacity 220ms ease;
+      z-index: 30;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 260px minmax(0, 1fr);
+      }
+
+      .rightbar {
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        padding: 12px;
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        display: grid;
+      }
+
+      .quick-stats,
+      .rightbar,
+      .actions,
+      .ending-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stage canvas {
+        min-height: 220px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .quick-stats,
+      .actions,
+      .rightbar,
+      .profile-meta,
+      .badge-list,
+      .ending-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+
+      .action {
+        min-height: 72px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title-block">
+        <h1>虚拟人生</h1>
+        <p class="subtitle">从 18 岁开始，每一次选择都会悄悄改变人生走向。</p>
+      </div>
+      <div class="quick-stats" aria-label="核心状态">
+        <div class="quick-stat"><b id="ageQuick">18</b><span>年龄</span></div>
+        <div class="quick-stat"><b id="moneyQuick">2000</b><span>存款</span></div>
+        <div class="quick-stat"><b id="careerQuick">新人</b><span>职业</span></div>
+        <div class="quick-stat"><b id="scoreQuick">0</b><span>人生分</span></div>
+      </div>
+    </header>
+
+    <aside class="sidebar section profile" aria-label="人生档案">
+      <div class="avatar-wrap">
+        <div class="avatar" aria-hidden="true">
+          <div class="hair"></div>
+          <div class="head"></div>
+          <div class="face"></div>
+          <div class="body"></div>
+          <div class="arm-left"></div>
+          <div class="arm-right"></div>
+        </div>
+      </div>
+      <div class="name-row">
+        <input id="nameInput" maxlength="10" value="小夏" aria-label="角色名字">
+        <button class="icon-button" id="randomName" title="随机名字" aria-label="随机名字">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M16 3h5v5M4 20l6.5-6.5M15 8l6-5M21 16v5h-5M15 16l6 5M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="profile-meta">
+        <div class="meta-chip"><strong id="phaseText">青年</strong><span>阶段</span></div>
+        <div class="meta-chip"><strong id="lifeGoal">未定</strong><span>人生目标</span></div>
+        <div class="meta-chip"><strong id="jobText">自由探索</strong><span>当前身份</span></div>
+        <div class="meta-chip"><strong id="turnsLeft">42</strong><span>剩余年数</span></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </aside>
+
+    <section class="main" aria-label="游戏区">
+      <div class="stage section">
+        <canvas id="cityCanvas" width="1280" height="720" aria-label="人生城市画面"></canvas>
+        <div class="timeline" id="timeline" aria-label="人生时间线"></div>
+      </div>
+
+      <div class="choice-band">
+        <div class="choice-head">
+          <h2>今年做什么</h2>
+          <span class="age-tag" id="yearLabel">18 岁</span>
+        </div>
+        <div class="actions">
+          <button class="action study" data-action="study">
+            <span class="action-icon">学</span>
+            <span><b>深造学习</b><span>知识增加，可能打开更好的职业。</span></span>
+          </button>
+          <button class="action work" data-action="work">
+            <span class="action-icon">工</span>
+            <span><b>认真工作</b><span>赚钱和事业推进，但会消耗精力。</span></span>
+          </button>
+          <button class="action social" data-action="social">
+            <span class="action-icon">友</span>
+            <span><b>经营关系</b><span>提升幸福和人脉，偶尔触发贵人。</span></span>
+          </button>
+          <button class="action health" data-action="health">
+            <span class="action-icon">动</span>
+            <span><b>锻炼身体</b><span>健康和精力更稳，压力也会下降。</span></span>
+          </button>
+          <button class="action rest" data-action="rest">
+            <span class="action-icon">歇</span>
+            <span><b>慢下来</b><span>恢复精力和心情，但进展较少。</span></span>
+          </button>
+          <button class="action risk" data-action="risk">
+            <span class="action-icon">闯</span>
+            <span><b>大胆冒险</b><span>创业、转行、旅行，结果更不可预测。</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rightbar" aria-label="事件与成就">
+      <section class="log">
+        <h2>年度事件</h2>
+        <div class="event-card" id="eventCard">
+          <h3>人生刚刚开始</h3>
+          <p>选择今年的行动，城市会跟着你的生活一起变化。</p>
+          <div class="event-impact">
+            <span class="impact">目标：活出你喜欢的版本</span>
+          </div>
+        </div>
+        <ul class="life-log" id="lifeLog"></ul>
+      </section>
+
+      <section class="milestones">
+        <h2>人生徽章</h2>
+        <div class="badge-list" id="badges"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="modal" id="endingModal" role="dialog" aria-modal="true" aria-labelledby="endingTitle">
+    <div class="modal-panel">
+      <div class="modal-art" aria-hidden="true"></div>
+      <div class="modal-content">
+        <h2 id="endingTitle">人生结算</h2>
+        <p id="endingText"></p>
+        <div class="ending-grid">
+          <div><b id="finalScore">0</b><span>人生分</span></div>
+          <div><b id="finalMoney">0</b><span>存款</span></div>
+          <div><b id="finalBadges">0</b><span>徽章</span></div>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary" id="keepBrowsing">回看人生</button>
+          <button class="primary" id="restartGame">重开一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const statMeta = {
+      health: { label: "健康", meter: "health" },
+      mood: { label: "幸福", meter: "mood" },
+      knowledge: { label: "知识", meter: "knowledge" },
+      social: { label: "人脉", meter: "social" },
+      energy: { label: "精力", meter: "energy" },
+      courage: { label: "胆识", meter: "courage" }
+    };
+
+    const actionEffects = {
+      study: {
+        title: "深造学习",
+        effects: { knowledge: 11, mood: -3, energy: -8, courage: 2, money: -600 },
+        scenes: ["library", "campus", "studio"]
+      },
+      work: {
+        title: "认真工作",
+        effects: { money: 2600, knowledge: 2, mood: -5, energy: -11, social: 2 },
+        scenes: ["office", "downtown", "workshop"]
+      },
+      social: {
+        title: "经营关系",
+        effects: { social: 10, mood: 7, energy: -6, money: -450, courage: 1 },
+        scenes: ["cafe", "park", "theater"]
+      },
+      health: {
+        title: "锻炼身体",
+        effects: { health: 10, energy: 6, mood: 3, money: -260 },
+        scenes: ["gym", "park", "river"]
+      },
+      rest: {
+        title: "慢下来",
+        effects: { energy: 14, mood: 9, health: 3, money: -220, knowledge: -1 },
+        scenes: ["home", "garden", "river"]
+      },
+      risk: {
+        title: "大胆冒险",
+        effects: { courage: 11, mood: 2, energy: -10, social: 2 },
+        scenes: ["airport", "startup", "mountain"]
+      }
+    };
+
+    const randomEvents = [
+      {
+        title: "遇到一位厉害的前辈",
+        text: "你得到一次关键建议，职业判断更清晰。",
+        condition: s => s.social >= 50,
+        effects: { knowledge: 4, courage: 4, mood: 2 }
+      },
+      {
+        title: "身体亮起黄灯",
+        text: "连续透支让你不得不停下来调整。",
+        condition: s => s.energy < 28 || s.health < 35,
+        effects: { health: -5, mood: -4, energy: -3 }
+      },
+      {
+        title: "副业突然有起色",
+        text: "一次小尝试带来了意外收入。",
+        condition: s => s.courage >= 45,
+        effects: { money: 1800, mood: 5, courage: 2 }
+      },
+      {
+        title: "旧友重逢",
+        text: "一顿饭聊开了很多事，心里轻快不少。",
+        condition: s => s.social >= 35,
+        effects: { mood: 6, social: 3 }
+      },
+      {
+        title: "灵感爆发",
+        text: "你把积累很久的想法做成了作品。",
+        condition: s => s.knowledge >= 55,
+        effects: { mood: 5, knowledge: 3, courage: 3 }
+      },
+      {
+        title: "市场变化",
+        text: "收入有些波动，你开始重新规划现金流。",
+        condition: s => s.age >= 25,
+        effects: { money: -900, knowledge: 2 }
+      },
+      {
+        title: "城市节日",
+        text: "你在热闹的人群里重新感到生活的弹性。",
+        condition: () => true,
+        effects: { mood: 4, social: 2 }
+      },
+      {
+        title: "平静的一年",
+        text: "没有大新闻，却也稳稳向前。",
+        condition: () => true,
+        effects: { health: 1, energy: 1 }
+      }
+    ];
+
+    const names = ["小夏", "阿川", "林桐", "许白", "南星", "周澈", "向晴", "温言"];
+
+    const badges = [
+      { id: "scholar", name: "终身学习者", desc: "知识达到 80", test: s => s.knowledge >= 80 },
+      { id: "connector", name: "城市联络人", desc: "人脉达到 80", test: s => s.social >= 80 },
+      { id: "runner", name: "强健体魄", desc: "健康达到 85", test: s => s.health >= 85 },
+      { id: "brave", name: "敢想敢做", desc: "胆识达到 75", test: s => s.courage >= 75 },
+      { id: "wealth", name: "财务自由", desc: "存款超过 80000", test: s => s.money >= 80000 },
+      { id: "balanced", name: "平衡大师", desc: "六项属性均超过 60", test: s => ["health", "mood", "knowledge", "social", "energy", "courage"].every(k => s[k] >= 60) },
+      { id: "lateBloom", name: "后来居上", desc: "45 岁后人生分突破 520", test: s => s.age >= 45 && scoreLife(s) >= 520 },
+      { id: "bright", name: "热气腾腾", desc: "幸福达到 90", test: s => s.mood >= 90 }
+    ];
+
+    const state = {
+      age: 18,
+      endAge: 60,
+      money: 2000,
+      health: 62,
+      mood: 58,
+      knowledge: 38,
+      social: 34,
+      energy: 66,
+      courage: 30,
+      job: "自由探索",
+      goal: "未定",
+      scene: "home",
+      lastAction: "start",
+      log: [],
+      badges: new Set(),
+      ended: false,
+      tick: 0
+    };
+
+    const els = {
+      ageQuick: document.getElementById("ageQuick"),
+      moneyQuick: document.getElementById("moneyQuick"),
+      careerQuick: document.getElementById("careerQuick"),
+      scoreQuick: document.getElementById("scoreQuick"),
+      phaseText: document.getElementById("phaseText"),
+      lifeGoal: document.getElementById("lifeGoal"),
+      jobText: document.getElementById("jobText"),
+      turnsLeft: document.getElementById("turnsLeft"),
+      stats: document.getElementById("stats"),
+      timeline: document.getElementById("timeline"),
+      yearLabel: document.getElementById("yearLabel"),
+      eventCard: document.getElementById("eventCard"),
+      lifeLog: document.getElementById("lifeLog"),
+      badges: document.getElementById("badges"),
+      canvas: document.getElementById("cityCanvas"),
+      nameInput: document.getElementById("nameInput"),
+      randomName: document.getElementById("randomName"),
+      endingModal: document.getElementById("endingModal"),
+      endingTitle: document.getElementById("endingTitle"),
+      endingText: document.getElementById("endingText"),
+      finalScore: document.getElementById("finalScore"),
+      finalMoney: document.getElementById("finalMoney"),
+      finalBadges: document.getElementById("finalBadges"),
+      restartGame: document.getElementById("restartGame"),
+      keepBrowsing: document.getElementById("keepBrowsing"),
+      toast: document.getElementById("toast")
+    };
+
+    const ctx = els.canvas.getContext("2d");
+
+    function clamp(value, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function moneyText(value) {
+      if (value >= 10000) return `${Math.round(value / 10000)}万`;
+      if (value <= -10000) return `-${Math.round(Math.abs(value) / 10000)}万`;
+      return `${Math.round(value)}`;
+    }
+
+    function scoreLife(s) {
+      const attrs = s.health + s.mood + s.knowledge + s.social + s.energy + s.courage;
+      const moneyScore = Math.max(-40, Math.min(160, s.money / 650));
+      return Math.round(attrs + moneyScore + s.badges.size * 18);
+    }
+
+    function phaseOf(age) {
+      if (age < 25) return "青年";
+      if (age < 35) return "成长期";
+      if (age < 48) return "壮年";
+      return "成熟期";
+    }
+
+    function decideJob() {
+      if (state.knowledge > 78 && state.social > 58) return "战略顾问";
+      if (state.knowledge > 70 && state.courage > 58) return "创意主理人";
+      if (state.money > 60000 && state.courage > 62) return "创业者";
+      if (state.social > 72) return "社区组织者";
+      if (state.health > 78 && state.energy > 65) return "生活教练";
+      if (state.knowledge > 56) return "专业人士";
+      if (state.money > 22000) return "稳定上班族";
+      return "自由探索";
+    }
+
+    function decideGoal() {
+      const values = [
+        ["健康", state.health],
+        ["幸福", state.mood],
+        ["知识", state.knowledge],
+        ["关系", state.social],
+        ["胆识", state.courage],
+        ["财富", Math.min(100, state.money / 900)]
+      ].sort((a, b) => b[1] - a[1]);
+
+      const top = values[0][0];
+      const map = {
+        "健康": "身心轻盈",
+        "幸福": "热爱生活",
+        "知识": "持续创造",
+        "关系": "重要的人在身边",
+        "胆识": "去更大的世界",
+        "财富": "选择自由"
+      };
+      return map[top];
+    }
+
+    function buildStats() {
+      els.stats.innerHTML = "";
+      Object.entries(statMeta).forEach(([key, meta]) => {
+        const row = document.createElement("div");
+        row.className = "stat-row";
+        row.innerHTML = `
+          <div class="stat-head"><span>${meta.label}</span><strong id="value-${key}">${state[key]}</strong></div>
+          <div class="meter ${meta.meter}"><span id="meter-${key}"></span></div>
+        `;
+        els.stats.appendChild(row);
+      });
+    }
+
+    function buildTimeline() {
+      els.timeline.innerHTML = "";
+      for (let age = 18; age <= state.endAge; age += 1) {
+        const dot = document.createElement("span");
+        dot.className = "year-dot";
+        dot.title = `${age} 岁`;
+        els.timeline.appendChild(dot);
+      }
+    }
+
+    function buildBadges() {
+      els.badges.innerHTML = "";
+      badges.forEach(badge => {
+        const item = document.createElement("div");
+        item.className = "badge";
+        item.id = `badge-${badge.id}`;
+        item.innerHTML = `<strong>${badge.name}</strong><span>${badge.desc}</span>`;
+        els.badges.appendChild(item);
+      });
+    }
+
+    function updateUI() {
+      state.job = decideJob();
+      state.goal = decideGoal();
+      els.ageQuick.textContent = state.age;
+      els.moneyQuick.textContent = moneyText(state.money);
+      els.careerQuick.textContent = state.job.length > 4 ? state.job.slice(0, 4) : state.job;
+      els.scoreQuick.textContent = scoreLife(state);
+      els.phaseText.textContent = phaseOf(state.age);
+      els.lifeGoal.textContent = state.goal;
+      els.jobText.textContent = state.job;
+      els.turnsLeft.textContent = Math.max(0, state.endAge - state.age);
+      els.yearLabel.textContent = `${state.age} 岁`;
+
+      Object.keys(statMeta).forEach(key => {
+        document.getElementById(`value-${key}`).textContent = Math.round(state[key]);
+        document.getElementById(`meter-${key}`).style.width = `${state[key]}%`;
+      });
+
+      [...els.timeline.children].forEach((dot, index) => {
+        const age = 18 + index;
+        dot.className = "year-dot";
+        if (age < state.age) dot.classList.add("done");
+        if (age === state.age) dot.classList.add("current");
+      });
+
+      els.lifeLog.innerHTML = state.log.slice(0, 9).map(entry => `<li><b>${entry.age} 岁</b> ${entry.text}</li>`).join("");
+      badges.forEach(badge => {
+        document.getElementById(`badge-${badge.id}`).classList.toggle("unlocked", state.badges.has(badge.id));
+      });
+      document.querySelectorAll(".action").forEach(btn => {
+        btn.disabled = state.ended;
+      });
+    }
+
+    function applyEffects(effects) {
+      Object.entries(effects).forEach(([key, value]) => {
+        if (key === "money") {
+          state.money += value;
+        } else {
+          state[key] = clamp(state[key] + value);
+        }
+      });
+    }
+
+    function impactText(effects) {
+      const namesMap = { money: "存款", health: "健康", mood: "幸福", knowledge: "知识", social: "人脉", energy: "精力", courage: "胆识" };
+      return Object.entries(effects).map(([key, value]) => {
+        const sign = value > 0 ? "+" : "";
+        const suffix = key === "money" ? " 元" : "";
+        return `<span class="impact">${namesMap[key]} ${sign}${value}${suffix}</span>`;
+      }).join("");
+    }
+
+    function pickEvent() {
+      const available = randomEvents.filter(event => event.condition(state));
+      const index = Math.floor(Math.random() * available.length);
+      return available[index];
+    }
+
+    function checkBadges() {
+      const newly = [];
+      badges.forEach(badge => {
+        if (!state.badges.has(badge.id) && badge.test(state)) {
+          state.badges.add(badge.id);
+          newly.push(badge.name);
+        }
+      });
+      if (newly.length) {
+        showToast(`获得徽章：${newly.join("、")}`);
+      }
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+
+    function play(actionName) {
+      if (state.ended) return;
+
+      const action = actionEffects[actionName];
+      const effects = { ...action.effects };
+      if (actionName === "risk") {
+        const lucky = Math.random() > 0.47;
+        if (lucky) {
+          effects.money = 4200 + Math.round(state.courage * 26);
+          effects.mood = (effects.mood || 0) + 8;
+          effects.knowledge = 4;
+        } else {
+          effects.money = -2200;
+          effects.mood = (effects.mood || 0) - 8;
+          effects.health = -3;
+        }
+      }
+
+      if (actionName === "work" && state.knowledge > 65) {
+        effects.money += 1300;
+        effects.mood += 1;
+      }
+
+      applyEffects(effects);
+      const event = pickEvent();
+      applyEffects(event.effects);
+      state.scene = action.scenes[Math.floor(Math.random() * action.scenes.length)];
+      state.lastAction = actionName;
+
+      const yearText = `选择了「${action.title}」。${event.title}：${event.text}`;
+      state.log.unshift({ age: state.age, text: yearText });
+      els.eventCard.innerHTML = `
+        <h3>${event.title}</h3>
+        <p>${event.text}</p>
+        <div class="event-impact">${impactText(effects)}${impactText(event.effects)}</div>
+      `;
+
+      state.age += 1;
+      decayAndCost();
+      checkBadges();
+
+      if (state.health <= 0 || state.mood <= 0) {
+        state.ended = true;
+        showEnding("提前停下", `${els.nameInput.value || "这位主角"}在${state.age}岁时意识到，人生不是只靠硬撑推进的。下一局也许会把身体和心情放在更前面。`);
+      } else if (state.age > state.endAge) {
+        state.ended = true;
+        showEnding(finalTitle(), finalText());
+      }
+
+      updateUI();
+    }
+
+    function decayAndCost() {
+      if (state.age % 5 === 0) {
+        state.health = clamp(state.health - 2);
+        state.energy = clamp(state.energy - 2);
+      }
+      if (state.money < 0) {
+        state.mood = clamp(state.mood - 4);
+        state.courage = clamp(state.courage + 1);
+      }
+      if (state.energy < 22) {
+        state.health = clamp(state.health - 3);
+        state.mood = clamp(state.mood - 2);
+      }
+    }
+
+    function finalTitle() {
+      const score = scoreLife(state);
+      if (state.badges.has("balanced")) return "平衡而丰盛的人生";
+      if (state.money > 85000) return "选择很多的人生";
+      if (state.mood > 84 && state.social > 70) return "被爱照亮的人生";
+      if (state.knowledge > 84) return "不断生长的人生";
+      if (score > 560) return "很会生活的人生";
+      return "认真走过的人生";
+    }
+
+    function finalText() {
+      const name = els.nameInput.value || "这位主角";
+      return `${name}走到了 60 岁。职业是${state.job}，目标慢慢变成「${state.goal}」。这一生并不完美，但每个选择都留下了形状。`;
+    }
+
+    function showEnding(title, text) {
+      els.endingTitle.textContent = title;
+      els.endingText.textContent = text;
+      els.finalScore.textContent = scoreLife(state);
+      els.finalMoney.textContent = moneyText(state.money);
+      els.finalBadges.textContent = state.badges.size;
+      els.endingModal.classList.add("show");
+    }
+
+    function restart() {
+      Object.assign(state, {
+        age: 18,
+        money: 2000,
+        health: 62,
+        mood: 58,
+        knowledge: 38,
+        social: 34,
+        energy: 66,
+        courage: 30,
+        job: "自由探索",
+        goal: "未定",
+        scene: "home",
+        lastAction: "start",
+        log: [],
+        badges: new Set(),
+        ended: false,
+        tick: 0
+      });
+      els.eventCard.innerHTML = `
+        <h3>人生刚刚开始</h3>
+        <p>选择今年的行动，城市会跟着你的生活一起变化。</p>
+        <div class="event-impact">
+          <span class="impact">目标：活出你喜欢的版本</span>
+        </div>
+      `;
+      els.endingModal.classList.remove("show");
+      updateUI();
+      showToast("新的人生开始了");
+    }
+
+    function drawCity() {
+      const w = els.canvas.width;
+      const h = els.canvas.height;
+      state.tick += 0.018;
+      ctx.clearRect(0, 0, w, h);
+
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#9fd3e6");
+      sky.addColorStop(0.58, "#dceff2");
+      sky.addColorStop(1, "#f2ead7");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      drawSun(w * 0.82, h * 0.17, 42 + Math.sin(state.tick) * 3);
+      drawCloud(180 + Math.sin(state.tick) * 20, 90, 1);
+      drawCloud(520 - Math.sin(state.tick * 0.8) * 16, 120, 0.75);
+      drawCloud(980 + Math.sin(state.tick * 1.1) * 18, 86, 0.9);
+
+      drawBackgroundByScene(w, h);
+      drawRoad(w, h);
+      drawTrees(w, h);
+      drawCharacter(w, h);
+      drawSceneLabel(w, h);
+      requestAnimationFrame(drawCity);
+    }
+
+    function drawSun(x, y, r) {
+      ctx.fillStyle = "#f6ad55";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawCloud(x, y, scale) {
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.beginPath();
+      ctx.arc(x, y, 34 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 36 * scale, y - 10 * scale, 44 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 82 * scale, y, 30 * scale, 0, Math.PI * 2);
+      ctx.rect(x - 8 * scale, y, 112 * scale, 28 * scale);
+      ctx.fill();
+    }
+
+    function drawBuilding(x, y, width, height, color, roof = "flat") {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y - height, width, height);
+      if (roof === "peak") {
+        ctx.fillStyle = "#8a4b38";
+        ctx.beginPath();
+        ctx.moveTo(x - 8, y - height);
+        ctx.lineTo(x + width / 2, y - height - 42);
+        ctx.lineTo(x + width + 8, y - height);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = "rgba(255, 250, 220, 0.82)";
+      const cols = Math.max(2, Math.floor(width / 34));
+      const rows = Math.max(2, Math.floor(height / 48));
+      for (let i = 0; i < cols; i += 1) {
+        for (let j = 0; j < rows; j += 1) {
+          if ((i + j + Math.round(state.tick * 2)) % 3 !== 0) {
+            ctx.fillRect(x + 14 + i * 32, y - height + 18 + j * 42, 14, 18);
+          }
+        }
+      }
+    }
+
+    function drawBackgroundByScene(w, h) {
+      const baseY = h * 0.72;
+      drawBuilding(w * 0.05, baseY, 100, 230, "#5b7c99");
+      drawBuilding(w * 0.15, baseY, 86, 170, "#7f9faf");
+      drawBuilding(w * 0.72, baseY, 96, 210, "#4c6f7d");
+      drawBuilding(w * 0.84, baseY, 122, 260, "#6b7f9b");
+
+      if (["library", "campus", "studio"].includes(state.scene)) {
+        drawBuilding(w * 0.34, baseY, 230, 170, "#c7a66b", "peak");
+        drawSign(w * 0.37, baseY - 125, "学院");
+      } else if (["office", "downtown", "workshop", "startup"].includes(state.scene)) {
+        drawBuilding(w * 0.34, baseY, 110, 300, "#2b6cb0");
+        drawBuilding(w * 0.44, baseY, 130, 245, "#4a5568");
+        drawSign(w * 0.40, baseY - 205, "事业");
+      } else if (["cafe", "theater"].includes(state.scene)) {
+        drawBuilding(w * 0.32, baseY, 260, 150, "#c05621", "peak");
+        drawAwning(w * 0.33, baseY - 124, 232);
+        drawSign(w * 0.39, baseY - 88, "相聚");
+      } else if (["gym", "park", "garden", "river"].includes(state.scene)) {
+        drawPark(w, h, baseY);
+      } else if (["airport", "mountain"].includes(state.scene)) {
+        drawMountains(w, h, baseY);
+        drawSign(w * 0.39, baseY - 78, "远方");
+      } else {
+        drawBuilding(w * 0.34, baseY, 240, 150, "#2f855a", "peak");
+        drawSign(w * 0.39, baseY - 94, "家");
+      }
+    }
+
+    function drawAwning(x, y, width) {
+      const colors = ["#fff", "#2f855a"];
+      for (let i = 0; i < 8; i += 1) {
+        ctx.fillStyle = colors[i % 2];
+        ctx.fillRect(x + i * (width / 8), y, width / 8, 34);
+      }
+    }
+
+    function drawSign(x, y, text) {
+      ctx.fillStyle = "#1f2933";
+      ctx.fillRect(x, y, 104, 40);
+      ctx.fillStyle = "#fff";
+      ctx.font = "22px Microsoft YaHei, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(text, x + 52, y + 27);
+    }
+
+    function drawPark(w, h, baseY) {
+      ctx.fillStyle = "#8cc88b";
+      ctx.fillRect(0, baseY - 80, w, 110);
+      for (let i = 0; i < 7; i += 1) {
+        const x = 90 + i * 165;
+        drawTree(x, baseY - 35, 1.2);
+      }
+      ctx.fillStyle = "#6db6c8";
+      ctx.beginPath();
+      ctx.ellipse(w * 0.47, baseY - 12, 210, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawMountains(w, h, baseY) {
+      ctx.fillStyle = "#7aa59c";
+      ctx.beginPath();
+      ctx.moveTo(0, baseY - 20);
+      ctx.lineTo(w * 0.18, baseY - 220);
+      ctx.lineTo(w * 0.36, baseY - 20);
+      ctx.lineTo(w * 0.58, baseY - 260);
+      ctx.lineTo(w * 0.83, baseY - 20);
+      ctx.lineTo(w, baseY - 160);
+      ctx.lineTo(w, baseY + 30);
+      ctx.lineTo(0, baseY + 30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(w * 0.53, baseY - 205);
+      ctx.lineTo(w * 0.58, baseY - 260);
+      ctx.lineTo(w * 0.64, baseY - 198);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawRoad(w, h) {
+      ctx.fillStyle = "#5c6673";
+      ctx.fillRect(0, h * 0.72, w, h * 0.28);
+      ctx.fillStyle = "#73808d";
+      ctx.fillRect(0, h * 0.72, w, 20);
+      ctx.strokeStyle = "#f7fafc";
+      ctx.lineWidth = 8;
+      ctx.setLineDash([58, 42]);
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.84);
+      ctx.lineTo(w, h * 0.84);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function drawTrees(w, h) {
+      for (let i = 0; i < 5; i += 1) {
+        drawTree(58 + i * 285, h * 0.72 + 5, 0.9);
+      }
+    }
+
+    function drawTree(x, y, scale) {
+      ctx.fillStyle = "#7a4f3f";
+      ctx.fillRect(x - 7 * scale, y - 48 * scale, 14 * scale, 48 * scale);
+      ctx.fillStyle = "#2f855a";
+      ctx.beginPath();
+      ctx.arc(x, y - 66 * scale, 32 * scale, 0, Math.PI * 2);
+      ctx.arc(x - 23 * scale, y - 52 * scale, 23 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 24 * scale, y - 50 * scale, 24 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawCharacter(w, h) {
+      const x = w * 0.5 + Math.sin(state.tick * 2) * 34;
+      const y = h * 0.76;
+      const bounce = Math.sin(state.tick * 8) * 4;
+      const coat = state.lastAction === "study" ? "#2b6cb0" : state.lastAction === "work" ? "#2f855a" : state.lastAction === "social" ? "#b83280" : state.lastAction === "health" ? "#257c7c" : state.lastAction === "risk" ? "#c05621" : "#4a5568";
+
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 112, 56, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#293241";
+      ctx.lineWidth = 12;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x - 18, y + 68);
+      ctx.lineTo(x - 34 + Math.sin(state.tick * 8) * 8, y + 108);
+      ctx.moveTo(x + 18, y + 68);
+      ctx.lineTo(x + 34 - Math.sin(state.tick * 8) * 8, y + 108);
+      ctx.stroke();
+
+      ctx.fillStyle = coat;
+      ctx.beginPath();
+      ctx.roundRect(x - 42, y + 4 + bounce, 84, 78, 22);
+      ctx.fill();
+
+      ctx.strokeStyle = "#f1c7a8";
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(x - 39, y + 24 + bounce);
+      ctx.lineTo(x - 68, y + 58 - bounce);
+      ctx.moveTo(x + 39, y + 24 + bounce);
+      ctx.lineTo(x + 68, y + 58 + bounce);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f1c7a8";
+      ctx.beginPath();
+      ctx.arc(x, y - 36 + bounce, 35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#293241";
+      ctx.beginPath();
+      ctx.arc(x, y - 55 + bounce, 37, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = "#1f2933";
+      ctx.beginPath();
+      ctx.arc(x - 12, y - 36 + bounce, 3, 0, Math.PI * 2);
+      ctx.arc(x + 12, y - 36 + bounce, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#7a4f3f";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y - 24 + bounce, 10, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+    }
+
+    function drawSceneLabel(w, h) {
+      const name = els.nameInput.value || "主角";
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.beginPath();
+      ctx.roundRect(32, 28, 330, 78, 8);
+      ctx.fill();
+      ctx.fillStyle = "#1f2933";
+      ctx.font = "28px Microsoft YaHei, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`${name} · ${state.age} 岁`, 54, 62);
+      ctx.fillStyle = "#667085";
+      ctx.font = "18px Microsoft YaHei, sans-serif";
+      ctx.fillText(`${state.job} / ${state.goal}`, 54, 91);
+    }
+
+    function init() {
+      buildStats();
+      buildTimeline();
+      buildBadges();
+      updateUI();
+      drawCity();
+      document.querySelectorAll(".action").forEach(btn => {
+        btn.addEventListener("click", () => play(btn.dataset.action));
+      });
+      els.randomName.addEventListener("click", () => {
+        const next = names[Math.floor(Math.random() * names.length)];
+        els.nameInput.value = next;
+        showToast(`角色名改为：${next}`);
+      });
+      els.restartGame.addEventListener("click", restart);
+      els.keepBrowsing.addEventListener("click", () => els.endingModal.classList.remove("show"));
+    }
+
+    init();
+  </script>
+</body>
+</html>
